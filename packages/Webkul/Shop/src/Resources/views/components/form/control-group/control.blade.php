@@ -7,7 +7,6 @@
     @case('hidden')
     @case('text')
     @case('email')
-    @case('password')
     @case('number')
         <v-field
             v-slot="{ field, errors }"
@@ -22,6 +21,14 @@
                 {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'mb-1.5 w-full rounded-lg border px-5 py-3 text-base font-normal text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-sm:px-4 max-md:py-2 max-sm:text-sm']) }}
             >
         </v-field>
+        @break
+
+    @case('password')
+        <v-password-field
+            name="{{ $name }}"
+            {{ $attributes->only(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label', 'id', 'ref', 'placeholder', ':placeholder', 'aria-label', ':aria-label', 'aria-required']) }}
+            input-class="{{ $attributes->get('class', '') }}"
+        ></v-password-field>
         @break
 
     @case('file')
@@ -233,3 +240,118 @@
             {{ $slot }}
         </v-field>
 @endswitch
+
+@pushOnce('scripts')
+    <script
+        type="text/x-template"
+        id="v-password-field-template"
+    >
+        <v-field
+            v-slot="{ field, errors }"
+            :name="name"
+            :rules="rules"
+            :label="label"
+            v-model="inputValue"
+        >
+            <div class="relative">
+                <input
+                    :type="showPassword ? 'text' : 'password'"
+                    :name="name"
+                    v-bind="field"
+                    :class="[
+                        errors.length ? 'border !border-red-500 hover:border-red-500' : '',
+                        inputClass
+                    ]"
+                    class="mb-1.5 w-full rounded-lg border px-5 py-3 text-base font-normal text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-sm:px-4 max-md:py-2 max-sm:text-sm ltr:pr-10 rtl:pl-10"
+                    :id="id"
+                    :placeholder="placeholder"
+                    :aria-label="ariaLabel"
+                    :aria-required="ariaRequired"
+                    :ref="inputRef"
+                />
+
+                <span
+                    class="icon-eye absolute top-1/2 -translate-y-1/2 cursor-pointer text-2xl ltr:right-3 rtl:left-3"
+                    :class="{ 'icon-eye-hide': showPassword }"
+                    @click="togglePassword"
+                    :aria-label="showPassword ? '@lang('shop::app.components.form.password.hide-password')' : '@lang('shop::app.components.form.password.show-password')'"
+                    role="button"
+                    tabindex="0"
+                    @keydown.enter="togglePassword"
+                    @keydown.space.prevent="togglePassword"
+                ></span>
+            </div>
+        </v-field>
+    </script>
+
+    <script type="module">
+        app.component('v-password-field', {
+            template: '#v-password-field-template',
+
+            props: {
+                name: {
+                    type: String,
+                    required: true,
+                },
+
+                value: {
+                    type: String,
+                    default: '',
+                },
+
+                rules: {
+                    type: String,
+                    default: '',
+                },
+
+                label: {
+                    type: String,
+                    default: '',
+                },
+
+                inputClass: {
+                    type: String,
+                    default: '',
+                },
+
+                id: {
+                    type: String,
+                    default: '',
+                },
+
+                placeholder: {
+                    type: String,
+                    default: '',
+                },
+
+                ariaLabel: {
+                    type: String,
+                    default: '',
+                },
+
+                ariaRequired: {
+                    type: String,
+                    default: '',
+                },
+
+                inputRef: {
+                    type: String,
+                    default: '',
+                },
+            },
+
+            data() {
+                return {
+                    showPassword: false,
+                    inputValue: this.value,
+                };
+            },
+
+            methods: {
+                togglePassword() {
+                    this.showPassword = !this.showPassword;
+                },
+            },
+        });
+    </script>
+@endPushOnce
